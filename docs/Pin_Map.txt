@@ -1,0 +1,214 @@
+STM32F411CEU6 BLACKPILL
+LATEST PIN MAP
+Revision: Passive buzzer on PA5 used for all sounds
+
+============================================================
+1. INPUTS
+============================================================
+
+PB0  - Reed switch / magnetic door sensor
+       CubeMX: GPIO_Input, Pull-up
+       Door closed + magnet present = LOW = normal
+       Door open + magnet absent    = HIGH = alarm
+
+PB1  - IR obstacle avoidance sensor DO
+       CubeMX: GPIO_Input, Pull-up
+       Default active state = LOW
+
+PB8  - IR infrared light sensor DO
+       CubeMX: GPIO_Input, Pull-up
+       Default active state = LOW
+
+PB9  - ARM / DISARM push button
+       CubeMX: GPIO_Input, Pull-up
+       Released = HIGH
+       Pressed  = LOW
+
+PB10 - Spare input 1
+       CubeMX: GPIO_Input, Pull-up
+       Active = LOW
+       Current test use: controls PA4
+
+PB12 - Spare input 2
+       CubeMX: GPIO_Input, Pull-up
+       Active = LOW
+       Current test use: controls PA7
+
+PB2  - Unused
+       Leave in Reset_State
+       Reason: BlackPill BOOT1 onboard pull-down
+
+============================================================
+2. OUTPUTS
+============================================================
+
+PA0  - Red status LED
+       CubeMX: GPIO_Output
+       Blinks whenever an alarm condition is active
+
+PA1  - Yellow status LED
+       CubeMX: GPIO_Output
+       Used for standby and arming indication
+
+PA2  - Green status LED
+       CubeMX: GPIO_Output
+       Used for armed-normal indication
+
+PA3  - Reserved output
+       CubeMX: GPIO_Output
+       Held HIGH/OFF
+       No active buzzer is used
+
+PA4  - Spare output 1
+       CubeMX: GPIO_Output
+       Current test use: mirrors PB10
+
+PA5  - Main passive buzzer PWM
+       CubeMX: TIM2_CH1
+       Used for ALL startup, arming, warning and alarm sounds
+
+PA6  - Reserved output
+       CubeMX: GPIO_Output
+       Held HIGH/OFF
+       No second active buzzer is used
+
+PA7  - Spare output 2
+       CubeMX: GPIO_Output
+       Current test use: mirrors PB12
+
+PA8  - RGB red PWM
+       CubeMX: TIM1_CH1
+
+PA9  - RGB green PWM
+       CubeMX: TIM1_CH2
+
+PA10 - RGB blue PWM
+       CubeMX: TIM1_CH3
+
+============================================================
+3. OLED I2C
+============================================================
+
+PB6 - I2C1_SCL
+PB7 - I2C1_SDA
+
+OLED address = 0x3C
+I2C speed    = 100 kHz
+OLED supply  = 3.3 V
+
+Important:
+PB6 is the OLED clock line.
+The buzzer is on PA5, not PB6.
+
+============================================================
+4. SWD PROGRAMMING
+============================================================
+
+PA13 - SWDIO
+PA14 - SWCLK
+
+Do not reassign PA13 or PA14 while using SWD programming.
+
+============================================================
+5. PASSIVE BUZZER WIRING
+============================================================
+
+For a 3-pin passive buzzer module:
+
+Module S / IN  -> PA5
+Module VCC / + -> 3.3 V or rated supply
+Module GND / - -> GND
+
+For a bare 2-pin passive buzzer using a 2N2222:
+
+PA5 PWM -> 1 kΩ resistor -> 2N2222 Base
+2N2222 Emitter -> GND
+2N2222 Collector -> Buzzer negative
+Buzzer positive -> 3.3 V or 5 V according to buzzer rating
+
+All grounds must be connected together.
+
+============================================================
+6. RGB PWM WIRING
+============================================================
+
+RGB common + / VCC -> +5 V
+
+PA8 PWM  -> 1 kΩ -> NPN base for RED channel
+PA9 PWM  -> 1 kΩ -> NPN base for GREEN channel
+PA10 PWM -> 1 kΩ -> NPN base for BLUE channel
+
+Each NPN emitter -> GND
+Each NPN collector -> corresponding RGB color terminal
+
+============================================================
+7. CUBEMX SUMMARY
+============================================================
+
+PB0  = GPIO_Input, Pull-up
+PB1  = GPIO_Input, Pull-up
+PB8  = GPIO_Input, Pull-up
+PB9  = GPIO_Input, Pull-up
+PB10 = GPIO_Input, Pull-up
+PB12 = GPIO_Input, Pull-up
+
+PA0  = GPIO_Output
+PA1  = GPIO_Output
+PA2  = GPIO_Output
+PA3  = GPIO_Output, initial HIGH
+PA4  = GPIO_Output
+PA5  = TIM2_CH1 PWM
+PA6  = GPIO_Output, initial HIGH
+PA7  = GPIO_Output
+PA8  = TIM1_CH1 PWM
+PA9  = TIM1_CH2 PWM
+PA10 = TIM1_CH3 PWM
+
+PB6  = I2C1_SCL
+PB7  = I2C1_SDA
+
+PA13 = SYS_SWDIO
+PA14 = SYS_SWCLK
+
+PB2  = Reset_State
+
+============================================================
+8. TIMERS
+============================================================
+
+TIM2 - Passive buzzer
+
+Channel        = PWM Generation CH1
+Pin            = PA5
+Prescaler      = 15
+Counter Period = 999
+Pulse          = 500
+PWM Mode       = PWM Mode 1
+Polarity       = High
+
+TIM1 - RGB PWM
+
+CH1 = PA8  Red
+CH2 = PA9  Green
+CH3 = PA10 Blue
+
+Prescaler      = 15
+Counter Period = 999
+Initial Pulse  = 0
+PWM Mode       = PWM Mode 1
+Polarity       = High
+
+============================================================
+9. CURRENT SOUND ASSIGNMENT
+============================================================
+
+Startup test         -> PA5 passive buzzer
+Arming countdown     -> PA5 passive buzzer
+Armed confirmation   -> PA5 passive buzzer
+Disarm confirmation  -> PA5 passive buzzer
+IR obstacle alarm    -> PA5 passive buzzer
+IR light alarm       -> PA5 passive buzzer
+Door-open alarm      -> PA5 passive buzzer
+Multiple-sensor alarm-> PA5 passive buzzer siren
+
+PA3 and PA6 remain unused and silent.
